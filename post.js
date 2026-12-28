@@ -10,6 +10,8 @@ let birthdayShown;
 let pageTimer;
 let clockTimer;
 let currentLetter = '';
+let primaryRead = false;
+let foldTimer;
 
 function renderCover() {
   const ready = unlocked();
@@ -17,9 +19,9 @@ function renderCover() {
   birthdayShown = ready;
   document.querySelector('.greeting').classList.toggle('is-birthday', ready);
   $('occasion').textContent = ready ? 'С днём рождения,' : 'С Новым годом,';
-  $('otherLabel').hidden = ready;
-  $('reread').hidden = !ready;
-  $('otherIcon').setAttribute('href', ready ? '#i-mail' : '#i-lock');
+  $('moonDate').textContent = ready ? '1 января' : '7 января';
+  $('moon').setAttribute('aria-label', ready ? 'Новогоднее письмо' : 'Письмо на 7 января');
+  document.querySelector('.scene').classList.toggle('delivered', ready || primaryRead);
   $('lead').hidden = ready;
   $('bdayLead').hidden = !ready;
   document.title = ready ? 'Вика, с днём рождения!' : 'Для qwilka · Письмо из Оренбурга';
@@ -56,7 +58,7 @@ function tick() {
   clockTimer = setTimeout(tick, 1000 - Date.now() % 1000 + 5);
 }
 
-function show(name) {
+function show(name, origin = $('envelope')) {
   clearTimeout(clockTimer);
   if (name === 'birthday' && !unlocked()) name = 'waiting';
   currentLetter = name;
@@ -67,23 +69,57 @@ function show(name) {
   $('newyear').hidden = birthday;
   $('birthday').hidden = !birthday;
   $('wish').hidden = !birthday;
+  $('ps').hidden = birthday;
   modal.setAttribute('aria-labelledby', waiting ? 'waitingHeading' : 'letterHeading');
   $('letterHeading').textContent = birthday ? 'Вика, с днём рождения!' : 'Вика, с Новым годом!';
   $('postdate').textContent = birthday ? '7 января 2027' : '1 января 2027';
   $('postdate').dateTime = birthday ? '2027-01-07' : '2027-01-01';
-  if (!modal.open) modal.showModal();
+  clearTimeout(foldTimer);
+  modal.classList.remove('arriving','turn-page');
+  if (modal.open) {
+    if (!reduced()) modal.classList.add('turn-page');
+    $('close').focus({preventScroll:true});
+  } else {
+    const rect = origin.getBoundingClientRect();
+    modal.showModal();
+    if (!reduced()) {
+      const target = modal.getBoundingClientRect();
+      modal.style.setProperty('--dx', (rect.left + rect.width/2 - target.left - target.width/2) + 'px');
+      modal.style.setProperty('--dy', (rect.top + rect.height/2 - target.top - target.height/2) + 'px');
+      modal.style.setProperty('--scale', String(Math.max(.18, Math.min(.82, rect.width / (target.width*.71)))));
+      modal.classList.add('arriving');
+      foldTimer = setTimeout(finishUnfold, 970);
+    }
+  }
   modal.scrollTop = 0;
   if (waiting) tick();
+  else {
+    primaryRead = true;
+    document.querySelector('.scene').classList.add('delivered');
+    $('hint').hidden = true;
+  }
 }
 
-function primary() {show(unlocked() ? 'birthday' : 'newyear')}
-$('open').addEventListener('click', primary);
-$('envelope').addEventListener('click', primary);
-$('other').addEventListener('click', () => show(unlocked() ? 'newyear' : 'birthday'));
+function finishUnfold() {
+  clearTimeout(foldTimer);
+  modal.classList.remove('arriving');
+}
+
+modal.addEventListener('animationend', e => {
+  if (e.animationName === 'read-letter') finishUnfold();
+  if (e.animationName === 'turn-page') modal.classList.remove('turn-page');
+});
+function primary(){show(unlocked() ? 'birthday' : 'newyear')}
+for(const id of ['address','envelope','hint','trailHit']) $(id).addEventListener('click',primary);
+$('moon').addEventListener('click', () => show(unlocked() ? 'newyear' : 'birthday',$('moon')));
+$('ps').addEventListener('click', () => show('birthday',$('moon')));
 $('close').addEventListener('click', () => modal.close());
 modal.addEventListener('close', () => {
+  if (modal.open) return;
+  finishUnfold();
   clearTimeout(clockTimer);
   currentLetter = '';
+  if (document.activeElement === document.body) $('envelope').focus({preventScroll:true});
 });
 modal.addEventListener('click', event => {
   if (event.target !== modal) return;
@@ -105,84 +141,208 @@ $('candle').addEventListener('click', () => {
   setTimeout(() => $('confetti').replaceChildren(), 1800);
 });
 
-// Audio is opt-in. The browser does not need to fetch it before a tap.
+// Some browsers only allow audible playback during a user gesture.
+// Try immediately and retry inside the first genuine interaction they accept.
 const piano = $('piano');
-piano.volume = .7;
-function displaySound() {
-  $('sound').setAttribute('aria-pressed', String(!piano.paused));
-  $('sound').title = piano.paused ? 'Включить музыку' : 'Выключить музыку';
+piano.volume = .64;
+const gestures = ['pointerdown','pointerup','touchend','click','keydown'];
+function tryMusic() {
+  if (document.hidden || !piano.paused) return;
+  const play = piano.play();
+  if (play) play.catch(() => {}); // The card stays usable if audio is blocked or offline.
 }
-piano.addEventListener('play',displaySound);
-piano.addEventListener('pause',displaySound);
-$('sound').addEventListener('click', async () => {
-  if (!piano.paused) {piano.pause();return;}
-  try {
-    await piano.play();
-  } catch (e) {
-    displaySound();
-    if (e.name !== 'AbortError') {
-      $('status').textContent = 'Не удалось включить музыку. Попробуй ещё раз.';
-      setTimeout(() => $('status').textContent = '', 3500);
-    }
+function armAudio() {
+  for (const kind of gestures) {
+    document.addEventListener(kind, tryMusic, {capture:true, passive:true});
   }
+  tryMusic();
+}
+piano.addEventListener('playing', () => {
+  for (const kind of gestures) document.removeEventListener(kind, tryMusic, true);
+  if (document.hidden) piano.pause();
 });
+window.addEventListener('pagehide', () => piano.pause());
 
-// Falling flakes only in the sky layer. A still scene for reduced motion.
+// Draw to the actual edge of the envelope even when the picture is cropped.
+function drawTrail() {
+  const hint = $('hint');
+  if (hint.hidden) return;
+  const anchor = hint.getBoundingClientRect();
+  const sceneBox = document.querySelector('.scene').getBoundingClientRect();
+  const art = document.querySelector('.artwork').getBoundingClientRect();
+  const tall = matchMedia('(max-aspect-ratio:7/10)').matches;
+  const x = art.left - sceneBox.left + art.width * (tall ? .714 : .644);
+  const y = art.top - sceneBox.top + art.height * (tall ? .798 : .663);
+  const sx = anchor.left - sceneBox.left + anchor.width * (tall ? .94 : .38);
+  const sy = anchor.top - sceneBox.top + anchor.height / 2 + anchor.width * (tall ? .08 : .145);
+  const dx = x - sx, dy = y - sy;
+  let path;
+  if (tall) {
+    // Loop through the sky and skirt the kitten's right ear.
+    const r = Math.max(12, Math.min(art.width * .123, (sceneBox.width - sx - 5) / 1.65));
+    path = 'M'+sx+' '+sy+
+      ' c'+[r*.12,dy*.24,r*1.7,dy*.25,r*1.46,dy*.13]+
+      ' c'+[-r*.21,-dy*.085,-r*.95,dy*.07,-r*.32,dy*.21]+
+      ' C'+[sx+r*2,sy+dy*.53,x+r*1.38,y-10,x,y];
+  } else {
+    const bend = Math.max(12, Math.min(dx*.23, anchor.width*.29));
+    path = 'M'+sx+' '+sy+
+      ' C'+[sx+dx*.06,sy+bend*1.15,sx+dx*.6,sy+dy*.72+bend*.25,sx+dx*.56,sy+dy*.52-bend*.38]+
+      ' c'+[-bend*.15,-bend*.84,-bend*1.2,-bend*.34,-bend*.38,bend*.77]+
+      ' Q'+[x-dx*.29,y+bend*.41,x,y];
+  }
+  $('loop').setAttribute('d',path);
+  $('trailHit').setAttribute('d',path);
+  const size = Math.max(10, Math.min(18, anchor.width*.073));
+  const tip = $('tip');
+  tip.setAttribute('x',x-size/2);
+  tip.setAttribute('y',y-size*.51);
+  tip.setAttribute('width',size);
+  tip.setAttribute('height',size*.91);
+}
+const trailLayout = new ResizeObserver(drawTrail);
+for(const node of [$('hint'),document.querySelector('.artwork'),document.querySelector('.scene')]) trailLayout.observe(node);
+
+// Petting the kitten releases a handful of little hearts just above its ears.
+const kitten = $('kitten');
+let lastPet = -Infinity;
+let endPet;
+function pet() {
+  const now = performance.now();
+  if (now - lastPet < 650) return;
+  lastPet = now;
+  clearTimeout(endPet);
+  kitten.classList.add('petted');
+  $('reaction').textContent = 'Мур-р-р!';
+  endPet = setTimeout(() => {
+    kitten.classList.remove('petted');
+    $('reaction').textContent = '';
+  },1550);
+  if (reduced() || !Element.prototype.animate) return;
+  const box = kitten.getBoundingClientRect();
+  const scene = $('petals').getBoundingClientRect();
+  const colors = ['#fa6462','#ffd398','#ff9481','#ef504f','#ffe0ac'];
+  for (let n=0; n<5; n++) {
+    const heart = document.createElementNS('http://www.w3.org/2000/svg','svg');
+    heart.setAttribute('viewBox','0 0 42 38');
+    const ink = document.createElementNS(heart.namespaceURI,'use');
+    ink.setAttribute('href','#heart');
+    heart.append(ink);
+    heart.style.fill = colors[n];
+    const radius = Math.max(12, Math.min(28,box.width*(.045 + .026*(n%3))));
+    heart.style.width = radius+'px';
+    heart.style.left = (box.left - scene.left + box.width*(.18+n*.097) - radius/2)+'px';
+    heart.style.top = (box.top - scene.top + box.height*(.26-n*.023))+'px';
+    $('petals').append(heart);
+    const x = (n-2) * box.width * .047;
+    const y = Math.min(118,box.height*(.34+Math.random()*.25));
+    const effect = heart.animate([
+      {transform:'translate(0,0) scale(.23)',opacity:0},
+      {transform:'translate('+x*.5+'px,-20px) rotate(-12deg) scale(1)',opacity:1,offset:.29},
+      {transform:'translate('+x+'px,-'+y+'px) rotate('+(n-2)*15+'deg) scale(.76)',opacity:0}
+    ],{duration:1380,delay:90*n,easing:'ease-out',fill:'both'});
+    effect.onfinish = effect.oncancel = () => heart.remove();
+  }
+}
+let stroking = false;
+let travel = 0;
+let lastPoint;
+function resetPet() {stroking = false;travel = 0;lastPoint = null}
+kitten.addEventListener('click',pet);
+kitten.addEventListener('pointerdown', e => {stroking = true; travel = 0;lastPoint = e});
+kitten.addEventListener('pointermove',e => {
+  if (!stroking && e.pointerType !== 'mouse') return;
+  if (lastPoint) travel += Math.hypot(e.clientX-lastPoint.clientX, e.clientY-lastPoint.clientY);
+  lastPoint = e;
+  if (travel > 34) {travel=0;pet()}
+});
+for (const end of ['pointerup','pointerleave','pointercancel']) kitten.addEventListener(end,resetPet);
+
+// Flakes drift in three depths. A passing fingertip leaves a small wake.
 const sky = $('snow');
 const ctx = sky.getContext('2d');
-let flakes = [];
-let animation = 0;
-let last = 0;
-let snowEnabled = !reduced();
-let width, height;
-
+const breeze = {x:-300,y:-300,vx:0,vy:0,at:-Infinity};
+let width=0, height=0, lastFrame=0, animation=0;
+let flakes=[];
+function stir(event) {
+  if (reduced() || modal.open) return;
+  const area = sky.getBoundingClientRect();
+  const x = event.clientX-area.left, y = event.clientY-area.top;
+  const now = performance.now();
+  const elapsed = now-breeze.at;
+  const moving = elapsed < 125 && elapsed > 0;
+  breeze.vx = moving ? Math.max(-100,Math.min(100,(x-breeze.x)*140/elapsed)) : 0;
+  breeze.vy = moving ? Math.max(-75,Math.min(75,(y-breeze.y)*140/elapsed)) : -33;
+  breeze.at=now;breeze.x=x;breeze.y=y;
+}
 function setSky() {
-  width = sky.clientWidth;
-  height = sky.clientHeight;
-  const scale = Math.min(window.devicePixelRatio || 1, 1.65);
-  sky.width = Math.round(width * scale);
-  sky.height = Math.round(height * scale);
+  if (!ctx) return;
+  width=sky.clientWidth;
+  height=sky.clientHeight;
+  const scale=Math.min(window.devicePixelRatio || 1,1.65);
+  sky.width=Math.round(width*scale);
+  sky.height=Math.round(height*scale);
   ctx.setTransform(scale,0,0,scale,0,0);
-  const number = Math.min(178, Math.round(width * height / 10600 + 24));
-  flakes = Array.from({length: number}, () => {
-    const z = Math.random() ** 2;
+  const number=Math.min(190,Math.round(width*height/10300+34));
+  flakes=Array.from({length:number},() => {
+    const depth=Math.random()**2;
     return {
-      x: Math.random() * width, y: Math.random() * height,
-      phase: Math.random() * 6.28, speed: 9 + z * 26, size: .65 + z * 1.85,
-      alpha:.24 + Math.random()*.52
+      x:Math.random()*width, y:Math.random()*height,
+      dx:0,dy:0,phase:Math.random()*6.28,
+      speed:11+depth*28, size:.62+depth*1.98,
+      alpha:.28+Math.random()*.48
     };
   });
 }
 function snowfall(now) {
-  animation = requestAnimationFrame(snowfall);
-  if (now - last < 32) return;
-  const scale = Math.min((now-last)/1000,.067);
-  last = now;
+  animation=requestAnimationFrame(snowfall);
+  if (now-lastFrame<32) return;
+  const step=Math.min((now-lastFrame)/1000,.067);
+  lastFrame=now;
+  const force=Math.max(0,1-(now-breeze.at)/430);
+  const radius=Math.min(125,width*.24);
   ctx.clearRect(0,0,width,height);
-  ctx.fillStyle = '#fffefa';
-  for (const flake of flakes) {
-    flake.y += flake.speed * scale;
-    flake.x += (Math.cos(now*.00077 + flake.phase)*8 - 3.8) * scale;
-    if (flake.y > height + 5) {flake.y = -4;flake.x = width * Math.random()}
-    if (flake.x < -5) flake.x = width+3;
-    ctx.globalAlpha = flake.alpha * (.8 + .2*Math.sin(now*.0014+flake.phase));
-    ctx.beginPath();
-    ctx.arc(flake.x,flake.y,flake.size,0,Math.PI*2);
-    ctx.fill();
+  ctx.fillStyle='#fffefa';
+  const friction=Math.exp(-step*3.1);
+  for (const f of flakes) {
+    if (force>0 && radius>0) {
+      const x=f.x-breeze.x,y=f.y-breeze.y;
+      const distance=Math.hypot(x,y);
+      if (distance<radius) {
+        const influence=(1-distance/radius)*force*step*8;
+        f.dx+=(x*2.7 + breeze.vx)*influence;
+        f.dy+=(y*2.7 + breeze.vy)*influence;
+      }
+    }
+    f.dx*=friction;
+    f.dy*=friction;
+    f.x+=(Math.cos(now*.00077+f.phase)*9-3.8+f.dx)*step;
+    f.y+=(f.speed+f.dy)*step;
+    if (f.y>height+5) {f.y=-4;f.x=width*Math.random()}
+    if (f.x< -5) f.x=width+3;
+    if (f.x>width+5) f.x=-3;
+    ctx.globalAlpha=f.alpha*(.81+.19*Math.sin(now*.0014+f.phase));
+    ctx.beginPath();ctx.arc(f.x,f.y,f.size,0,Math.PI*2);ctx.fill();
   }
 }
-function toggleSnow() {
+function syncSky() {
   cancelAnimationFrame(animation);
-  $('flakes').setAttribute('aria-pressed',String(snowEnabled));
-  $('flakes').title = snowEnabled ? 'Остановить снег' : 'Включить снег';
-  if (snowEnabled && !document.hidden) animation=requestAnimationFrame(snowfall);
-  else ctx.clearRect(0,0,width,height);
+  if (!ctx) return;
+  if (reduced()) ctx.clearRect(0,0,width,height);
+  else if (!document.hidden) animation=requestAnimationFrame(snowfall);
 }
-$('flakes').addEventListener('click', () => {snowEnabled = !snowEnabled;toggleSnow()});
-motion.addEventListener('change', () => {snowEnabled = !reduced();toggleSnow()});
-window.addEventListener('resize', setSky);
-document.addEventListener('visibilitychange', () => {refresh();toggleSnow()});
-window.addEventListener('pageshow', refresh);
-refresh();
+function resume() {
+  refresh();
+  syncSky();
+  if (document.hidden) piano.pause();
+  else armAudio();
+}
+const scene=document.querySelector('.scene');
+scene.addEventListener('pointermove',stir,{passive:true});
+scene.addEventListener('pointerdown',stir,{passive:true});
+motion.addEventListener('change',syncSky);
+window.addEventListener('resize',setSky);
+document.addEventListener('visibilitychange',resume);
+window.addEventListener('pageshow',resume);
 setSky();
-toggleSnow();
+resume();
