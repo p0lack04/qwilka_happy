@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0e2451">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta name="referrer" content="no-referrer">
+  <title>Для qwilka · Письмо из Оренбурга</title>
+  <meta name="description" content="Вика, у тебя почта! Один пушистый курьер проделал 2 300 км, чтобы тебя поздравить.">
+  <link rel="icon" href="post.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/PlayfairDisplay_700Bold.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/Caveat_700Bold.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script src="post.js" defer></script>
+</head>
+<body>
+  <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-mail" viewBox="0 0 24 24">
+      <rect x="2" y="4.3" width="20" height="15.4" rx="3.1"/>
+      <path d="m3 6 7.5 5.7a2.45 2.45 0 0 0 3 0L21 6M3 18l5.5-5M21 18l-5.5-5"/>
+    </symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24">
+      <rect x="4.5" y="10.1" width="15" height="11.5" rx="2.8"/>
+      <path d="M7.5 10V7.1a4.5 4.5 0 1 1 9 0V10m-4.5 5v2"/>
+    </symbol>
+    <symbol id="i-snow" viewBox="0 0 24 24">
+      <path d="M12 1v22M9 3.2l3 2.7 3-2.7M9 20.8l3-2.7 3 2.7M2.5 6.5l19 11M2.9 10.25l3.85-1.3-.85-3.9m15.2 8.7-3.85 1.3.85 3.9M2.5 17.5l19-11M2.9 13.75l3.85 1.3-.85 3.9m15.2-8.7-3.85-1.3.85-3.9"/>
+    </symbol>
+    <symbol id="i-speaker" viewBox="0 0 24 24">
+      <path d="M3 8h3.5L12 3.6v16.8L6.5 16H3a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/>
+    </symbol>
+    <symbol id="i-close" viewBox="0 0 24 24">
+      <path d="m6 6 12 12M6 18 18 6"/>
+    </symbol>
+  </svg>
+
+  <main class="postcard" aria-labelledby="headline">
+    <div class="scene">
+      <div class="artwork">
+        <picture>
+          <source media="(max-aspect-ratio: 7/10)" srcset="winter-tall.webp">
+          <img src="winter.webp" alt="Белый кот в красном шарфе протягивает конверт с печатью в виде сердца." fetchpriority="high" draggable="false">
+        </picture>
+        <button id="envelope" class="envelope" type="button" aria-label="Взять письмо у кота" aria-haspopup="dialog"></button>
+      </div>
+      <canvas id="snow" aria-hidden="true"></canvas>
+
+      <header class="masthead">
+        <div class="address">
+          <svg width="64" height="46" viewBox="0 0 70 48" fill="none" aria-hidden="true">
+            <g stroke="currentColor" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" transform="rotate(-12 36 24)">
+              <path d="M2 14c7 5 10-4 17 0m-15 7c7 5 10-4 15 0M6 28c6 4 9-4 13 0" opacity=".92"/>
+              <rect x="24" y="10" width="42" height="29" rx="3.6"/>
+              <path d="m25 12 20 15 20-15M25 37l14-13m26 13L51 24"/>
+              <path fill="#f35a52" stroke="#f35a52" stroke-width="1.5" d="M45 31C40 27 35.8 23.6 39 20c1.9-2.1 4.9-1 6 1.2 1.6-2.7 4.6-3 6.3-1.1 2.9 3.3-.9 7.1-6.3 10.9Z"/>
+            </g>
+          </svg>
+          <span>Для qwilka</span>
+        </div>
+        <div class="settings">
+          <button type="button" class="round" id="flakes" aria-pressed="true" aria-label="Снег" title="Остановить снег">
+            <svg class="icon" aria-hidden="true"><use href="#i-snow"/><path class="off" d="M3 3l18 18"/></svg>
+          </button>
+          <button type="button" class="round" id="sound" aria-pressed="false" aria-label="Музыка" title="Включить музыку">
+            <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-speaker"/><path class="off" d="m16.5 9.5 5 5m0-5-5 5"/><path class="on" d="M16 8.5a5 5 0 0 1 0 7m3-10a9 9 0 0 1 0 13"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="greeting">
+        <div class="route" aria-label="Из Оренбурга в Новосибирск">
+          <span>Оренбург</span>
+          <svg width="172" height="40" viewBox="0 0 172 40" fill="none" aria-hidden="true">
+            <g fill="currentColor"><circle cx="4.2" cy="24" r="3.1"/><circle cx="167.8" cy="24" r="3.1"/></g>
+            <path d="M4.2 24C31 36 63 36 66 18 69-2 41 13 63 24q9 5 25-2m39-10q23 1 39 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="3 5.4"/>
+            <g transform="translate(93 3) rotate(7 13 15)" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">
+              <path d="M1 15 28 1 20 27l-8-7-5 5 .4-7Z" fill="#192e56"/>
+              <path d="M7.4 18 28 1 12 20"/>
+            </g>
+          </svg>
+          <span>Новосибирск</span>
+        </div>
+
+        <h1 id="headline">
+          <span class="occasion" id="occasion">С Новым годом,</span>
+          <span class="nickname">Вилка!<svg class="fork" aria-hidden="true" viewBox="0 0 84 118" fill="none">
+            <g transform="rotate(19 41 60)" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round">
+              <path d="M24.8 8C24 19 23.2 29 24.7 37c1.1 6.5 6.8 9.2 11.6 10.1.1 15-3.8 47.1-2.9 55.8.8 8.3 11.7 8.5 12.6.1 1-9.2-3.1-40.9-2.6-56.2 6.8-1 11.9-5.6 12.5-11.9.9-9.2-.3-19.4-1.5-28M34.7 7.1 34 31.7m10.5-25 .6 24.6" stroke-width="4.4"/>
+              <g transform="translate(40 55) rotate(-8)" fill="#f64d48" stroke="#de3c3b" stroke-width="1.2">
+                <path d="M-3-.5q-7 13-21 17l8 1 2 6Q-3 15 0 2M0 2Q5 16 15 21l.4-6 7 .3Q12 11 4 0"/>
+                <path d="M-.2-2.1Q-23-20-20 1t20 2Q20 14 21-1T-.2-2.1Z"/>
+                <path d="M-4.7-4q4-3 9 0L4 4q-5 3-9 0Z" fill="#ff7461"/>
+              </g>
+            </g>
+          </svg></span>
+        </h1>
+        <p class="lead" id="lead">
+          <span class="long">Я бы вручил письмо лично, но до тебя 2&#8239;300&nbsp;км.<br>Так что пришлось отправить кота&nbsp;:)</span>
+          <span class="short">Между нами 2&#8239;300&nbsp;км.<br>Пришлось отправить кота&nbsp;:)</span>
+        </p>
+        <p class="lead" id="bdayLead" hidden>Кот снова прошёл 2&#8239;300&nbsp;км.<br>У него для тебя особое письмо&nbsp;:)</p>
+        <div class="actions">
+          <button type="button" id="open" class="primary" aria-haspopup="dialog">
+            <svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg>
+            <span>Открыть письмо</span>
+          </button>
+          <button type="button" id="other" class="secondary" aria-haspopup="dialog">
+            <svg class="icon" aria-hidden="true"><use id="otherIcon" href="#i-lock"/></svg>
+            <span id="otherLabel"><span class="long-on-button">Письмо на </span>7 января</span>
+            <span id="reread" hidden>Новогоднее<span class="long-on-button"> письмо</span></span>
+          </button>
+        </div>
+      </div>
+      <div class="alert" role="status" id="status"></div>
+    </div>
+  </main>
+
+  <dialog id="letter" aria-labelledby="letterHeading">
+    <div class="paper">
+      <button type="button" aria-label="Закрыть" class="close" id="close" autofocus>
+        <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+      <section id="message">
+        <div class="mail-top">
+          <div class="stamp" aria-hidden="true">
+            <div class="stamp-print"></div>
+            <svg viewBox="0 0 104 48" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M2 15c18 10 31-10 48 0s29-8 51 0M2 23c18 10 31-10 48 0s29-8 51 0M2 31c18 10 31-10 48 0s29-8 51 0"/>
+            </svg>
+          </div>
+          <div class="postmark">
+            <span id="from">Оренбург</span>
+            <time id="postdate" datetime="2027-01-01">1 января 2027</time>
+          </div>
+        </div>
+        <h2 id="letterHeading">Вика, с Новым годом!</h2>
+        <div id="newyear" class="text">
+          <p>Вот так зашёл однажды в чат на Twitch к одному стримеру, встретил там Вилку и теперь стараюсь не пропускать ни одного её стрима&nbsp;:)</p>
+          <p>Знаешь, у меня теперь есть любимое уведомление&nbsp;— «qwilka в эфире».</p>
+          <p>Пусть в 2027-м у тебя почаще бывают такие моменты, когда смеёшься и никак не можешь договорить фразу. И на стримах, и за кадром.</p>
+          <p>Я очень рад, что тогда зашёл именно в тот чат.</p>
+        </div>
+        <div id="birthday" class="text" hidden>
+          <p>Кот, кстати, сам вызвался проделать весь этот путь ещё раз. Я его понимаю&nbsp;:)</p>
+          <p>Желаю, чтобы рядом с тобой были люди, с которыми тебе так же тепло и легко, как мне на твоих стримах. И чтобы у тебя всегда оставалось время на то, что любишь ты сама.</p>
+          <p>А если мы как-нибудь окажемся в одном городе, торт с&nbsp;меня. Вилку я уже нашёл&nbsp;:)</p>
+        </div>
+        <div id="signature" class="signature">Влад</div>
+        <div id="wish" hidden>
+          <button type="button" class="wish-button" id="candle">
+            <svg viewBox="0 0 56 60" width="51" height="55" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <g class="flame"><path d="M28 0C27 7 19 10 24 16a5.4 5.4 0 0 0 9-1C35 11 33 8 28 0" fill="#ed7331"/><path d="M28 9q-5 7 0 9 5-2 0-9" fill="#ffe389"/></g>
+              <path d="M28 17v4" stroke="#683e2a" stroke-width="2"/>
+              <rect x="25" y="21" width="6" height="15" fill="#e24f50"/><path d="m25 27 6-4m-6 11 6-4" stroke="#ffeecc" stroke-width="1.5"/>
+              <rect x="7" y="34" width="42" height="21" rx="4" fill="#efb36c" stroke="#c57d49" stroke-width="1.8"/>
+              <path d="M7 49h42" stroke="#ca5444" stroke-width="3"/>
+              <path d="M5 38c0-4 3-6 6-6h34c4 0 7 3 6 7-1 7-7 6-9 1q-5 11-10 1-5 10-10 0-5 8-9 0-7 7-8-3Z" fill="#fffdf7" stroke="#c57d49" stroke-width="1.8"/>
+              <path d="M2.5 56h51" stroke="#324663" stroke-width="2.5"/>
+            </svg>
+            <span id="wishText">Загадай желание и задуй&nbsp;свечку</span>
+          </button>
+          <div id="confetti" aria-hidden="true"></div>
+        </div>
+      </section>
+      <section class="waiting" id="waiting" hidden>
+        <img src="post.svg" class="waiting-icon" width="80" height="80" alt="">
+        <h2 id="waitingHeading">Ещё одно письмо</h2>
+        <p>Вилка, коту велено отдать тебе этот конверт <strong>7&nbsp;января в&nbsp;полночь</strong> по&nbsp;Новосибирску.</p>
+        <div class="countdown" role="timer" aria-label="До открытия письма">
+          <div><b id="days">00</b><span>дней</span></div>
+          <div><b id="hours">00</b><span>часов</span></div>
+          <div><b id="minutes">00</b><span>минут</span></div>
+          <div><b id="seconds">00</b><span>секунд</span></div>
+        </div>
+        <p>Загляни сюда в свой день рождения&nbsp;:)</p>
+      </section>
+    </div>
+  </dialog>
+  <audio id="piano" src="music.mp3" preload="none" loop></audio>
+</body>
+</html>
