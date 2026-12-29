@@ -88,7 +88,7 @@ function show(name, origin = $('envelope')) {
       modal.style.setProperty('--dy', (rect.top + rect.height/2 - target.top - target.height/2) + 'px');
       modal.style.setProperty('--scale', String(Math.max(.18, Math.min(.82, rect.width / (target.width*.71)))));
       modal.classList.add('arriving');
-      foldTimer = setTimeout(finishUnfold, 970);
+      foldTimer = setTimeout(finishUnfold, 805);
     }
   }
   modal.scrollTop = 0;
@@ -110,7 +110,7 @@ modal.addEventListener('animationend', e => {
   if (e.animationName === 'turn-page') modal.classList.remove('turn-page');
 });
 function primary(){show(unlocked() ? 'birthday' : 'newyear')}
-for(const id of ['address','envelope','hint','trailHit']) $(id).addEventListener('click',primary);
+for(const id of ['address','envelope','hint']) $(id).addEventListener('click',primary);
 $('moon').addEventListener('click', () => show(unlocked() ? 'newyear' : 'birthday',$('moon')));
 $('ps').addEventListener('click', () => show('birthday',$('moon')));
 $('close').addEventListener('click', () => modal.close());
@@ -132,7 +132,7 @@ $('candle').addEventListener('click', () => {
   $('wishText').textContent = 'Пусть сбудется, Вика!';
   $('wishText').setAttribute('role','status');
   if (reduced()) return;
-  const colors = ['#e84342', '#ebb049', '#3a6e9a', '#76b4bb'];
+  const colors = ['#51f5ee', '#ffc854', '#a597ff', '#fc697c'];
   for (let i=0; i<35; i++) {
     const bit = document.createElement('i');
     bit.style.cssText = '--x:'+(Math.random()-.5)*Math.min(modal.clientWidth,420)+'px;--y:-'+(50+Math.random()*180)+'px;--angle:'+Math.random()*600+'deg;animation-delay:'+Math.random()*.23+'s;background:'+colors[i%4];
@@ -163,53 +163,54 @@ piano.addEventListener('playing', () => {
 });
 window.addEventListener('pagehide', () => piano.pause());
 
-// Draw to the actual edge of the envelope even when the picture is cropped.
-function drawTrail() {
-  const hint = $('hint');
-  if (hint.hidden) return;
-  const anchor = hint.getBoundingClientRect();
-  const sceneBox = document.querySelector('.scene').getBoundingClientRect();
-  const art = document.querySelector('.artwork').getBoundingClientRect();
-  const tall = matchMedia('(max-aspect-ratio:7/10)').matches;
-  const x = art.left - sceneBox.left + art.width * (tall ? .714 : .644);
-  const y = art.top - sceneBox.top + art.height * (tall ? .798 : .663);
-  const sx = anchor.left - sceneBox.left + anchor.width * (tall ? .94 : .38);
-  const sy = anchor.top - sceneBox.top + anchor.height / 2 + anchor.width * (tall ? .08 : .145);
-  const dx = x - sx, dy = y - sy;
-  let path;
-  if (tall) {
-    // Loop through the sky and skirt the kitten's right ear.
-    const r = Math.max(12, Math.min(art.width * .123, (sceneBox.width - sx - 5) / 1.65));
-    path = 'M'+sx+' '+sy+
-      ' c'+[r*.12,dy*.24,r*1.7,dy*.25,r*1.46,dy*.13]+
-      ' c'+[-r*.21,-dy*.085,-r*.95,dy*.07,-r*.32,dy*.21]+
-      ' C'+[sx+r*2,sy+dy*.53,x+r*1.38,y-10,x,y];
-  } else {
-    const bend = Math.max(12, Math.min(dx*.23, anchor.width*.29));
-    path = 'M'+sx+' '+sy+
-      ' C'+[sx+dx*.06,sy+bend*1.15,sx+dx*.6,sy+dy*.72+bend*.25,sx+dx*.56,sy+dy*.52-bend*.38]+
-      ' c'+[-bend*.15,-bend*.84,-bend*1.2,-bend*.34,-bend*.38,bend*.77]+
-      ' Q'+[x-dx*.29,y+bend*.41,x,y];
-  }
-  $('loop').setAttribute('d',path);
-  $('trailHit').setAttribute('d',path);
-  const size = Math.max(10, Math.min(18, anchor.width*.073));
-  const tip = $('tip');
-  tip.setAttribute('x',x-size/2);
-  tip.setAttribute('y',y-size*.51);
-  tip.setAttribute('width',size);
-  tip.setAttribute('height',size*.91);
+// The folded plane is one group in the same SVG as both endpoints.
+// Its centre follows the curve in SVG coordinates, independent of screen size.
+const course = $('course');
+const lengthOfRoute = course.getTotalLength();
+const jet = $('jet');
+const route = $('route');
+let journey = 0, returnFlight;
+function movePlane(t) {
+  const pos = course.getPointAtLength(lengthOfRoute * t);
+  jet.setAttribute('transform', 'translate(' + pos.x + ' ' + pos.y + ') rotate(' + (t-.5)*34 + ')');
 }
-const trailLayout = new ResizeObserver(drawTrail);
-for(const node of [$('hint'),document.querySelector('.artwork'),document.querySelector('.scene')]) trailLayout.observe(node);
+function land() {
+  cancelAnimationFrame(journey);
+  clearTimeout(returnFlight);
+  movePlane(.5);
+  jet.style.opacity = '1';
+  route.classList.remove('flying');
+}
+function fly() {
+  land();
+  route.classList.add('flying');
+  if (reduced()) {
+    returnFlight = setTimeout(land, 700);
+    return;
+  }
+  const start = performance.now();
+  function frame(now) {
+    const t = Math.min(1, Math.max(0, (now-start)/1850));
+    const s = 1 - (1-t)**1.55;
+    movePlane(.03 + .94*s);
+    jet.style.opacity = String(Math.min(1, .6 + t*8, (1-t)*9));
+    if (t < 1) journey = requestAnimationFrame(frame);
+    else returnFlight = setTimeout(() => {
+      land();
+      jet.animate?.([{opacity:0},{opacity:1}], {duration:420});
+    },380);
+  }
+  journey = requestAnimationFrame(frame);
+}
+route.addEventListener('click',fly);
+motion.addEventListener('change',land);
 
-// Petting the kitten releases a handful of little hearts just above its ears.
+// The courier responds to a tap or stroke with floating ice crystals.
 const kitten = $('kitten');
-let lastPet = -Infinity;
-let endPet;
+let lastPet = -Infinity, endPet;
 function pet() {
   const now = performance.now();
-  if (now - lastPet < 650) return;
+  if (now - lastPet < 700) return;
   lastPet = now;
   clearTimeout(endPet);
   kitten.classList.add('petted');
@@ -220,28 +221,24 @@ function pet() {
   },1550);
   if (reduced() || !Element.prototype.animate) return;
   const box = kitten.getBoundingClientRect();
-  const scene = $('petals').getBoundingClientRect();
-  const colors = ['#fa6462','#ffd398','#ff9481','#ef504f','#ffe0ac'];
-  for (let n=0; n<5; n++) {
-    const heart = document.createElementNS('http://www.w3.org/2000/svg','svg');
-    heart.setAttribute('viewBox','0 0 42 38');
-    const ink = document.createElementNS(heart.namespaceURI,'use');
-    ink.setAttribute('href','#heart');
-    heart.append(ink);
-    heart.style.fill = colors[n];
-    const radius = Math.max(12, Math.min(28,box.width*(.045 + .026*(n%3))));
-    heart.style.width = radius+'px';
-    heart.style.left = (box.left - scene.left + box.width*(.18+n*.097) - radius/2)+'px';
-    heart.style.top = (box.top - scene.top + box.height*(.26-n*.023))+'px';
-    $('petals').append(heart);
-    const x = (n-2) * box.width * .047;
-    const y = Math.min(118,box.height*(.34+Math.random()*.25));
-    const effect = heart.animate([
-      {transform:'translate(0,0) scale(.23)',opacity:0},
-      {transform:'translate('+x*.5+'px,-20px) rotate(-12deg) scale(1)',opacity:1,offset:.29},
-      {transform:'translate('+x+'px,-'+y+'px) rotate('+(n-2)*15+'deg) scale(.76)',opacity:0}
-    ],{duration:1380,delay:90*n,easing:'ease-out',fill:'both'});
-    effect.onfinish = effect.oncancel = () => heart.remove();
+  const layer = $('dust').getBoundingClientRect();
+  const extent = Math.min(box.height*.44,105);
+  for (let n=0; n<9; n++) {
+    const crystal = document.createElement('i');
+    const unit = n/8;
+    const angle = 72 * (unit - .5);
+    const size = Math.max(4,Math.min(11,box.width*(.022 + .009*(n%3))));
+    crystal.style.width = size+'px';
+    crystal.style.left = (box.left-layer.left + box.width*(.09+unit*.83))+'px';
+    crystal.style.top = (box.top-layer.top + box.height*(.21+.06*Math.cos(unit*Math.PI)))+'px';
+    $('dust').append(crystal);
+    const x=(unit-.5)*123, y=extent*(.7+Math.random()*.6);
+    const effect = crystal.animate([
+      {transform:'scale(.1)',opacity:0},
+      {transform:'translate('+x*.32+'px,-20px) rotate('+angle+'deg) scale(1)',opacity:1,offset:.29},
+      {transform:'translate('+x+'px,-'+y+'px) rotate('+(angle+32)+'deg) scale(.5)',opacity:0}
+    ],{duration:1250,delay:35*(n%4),easing:'ease-out',fill:'both'});
+    effect.onfinish = effect.oncancel = () => crystal.remove();
   }
 }
 let stroking = false;
@@ -283,14 +280,14 @@ function setSky() {
   sky.width=Math.round(width*scale);
   sky.height=Math.round(height*scale);
   ctx.setTransform(scale,0,0,scale,0,0);
-  const number=Math.min(190,Math.round(width*height/10300+34));
+  const number=Math.min(190,Math.round(width*height/12400+23));
   flakes=Array.from({length:number},() => {
     const depth=Math.random()**2;
     return {
       x:Math.random()*width, y:Math.random()*height,
       dx:0,dy:0,phase:Math.random()*6.28,
-      speed:11+depth*28, size:.62+depth*1.98,
-      alpha:.28+Math.random()*.48
+      speed:13+depth*41, size:.52+depth*1.45,
+      alpha:.24+Math.random()*.48
     };
   });
 }
@@ -302,7 +299,7 @@ function snowfall(now) {
   const force=Math.max(0,1-(now-breeze.at)/430);
   const radius=Math.min(125,width*.24);
   ctx.clearRect(0,0,width,height);
-  ctx.fillStyle='#fffefa';
+  ctx.fillStyle='#ddfdff';
   const friction=Math.exp(-step*3.1);
   for (const f of flakes) {
     if (force>0 && radius>0) {
@@ -316,7 +313,7 @@ function snowfall(now) {
     }
     f.dx*=friction;
     f.dy*=friction;
-    f.x+=(Math.cos(now*.00077+f.phase)*9-3.8+f.dx)*step;
+    f.x+=(Math.cos(now*.00077+f.phase)*7-12+f.dx)*step;
     f.y+=(f.speed+f.dy)*step;
     if (f.y>height+5) {f.y=-4;f.x=width*Math.random()}
     if (f.x< -5) f.x=width+3;
@@ -334,7 +331,7 @@ function syncSky() {
 function resume() {
   refresh();
   syncSky();
-  if (document.hidden) piano.pause();
+  if (document.hidden) {piano.pause();land()}
   else armAudio();
 }
 const scene=document.querySelector('.scene');

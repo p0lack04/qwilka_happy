@@ -3,111 +3,119 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0e2451">
+  <meta name="theme-color" content="#080f31">
   <meta name="robots" content="noindex,nofollow,noarchive">
   <meta name="referrer" content="no-referrer">
   <title>Для qwilka · Письмо из Оренбурга</title>
   <meta name="description" content="Вика, у тебя почта! Один пушистый курьер проделал 2 300 км, чтобы тебя поздравить.">
-  <link rel="icon" href="post.svg" type="image/svg+xml">
-  <link rel="preload" href="fonts/PlayfairDisplay_700Bold.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="fonts/Caveat_700Bold.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=2">
-  <script src="post.js?v=2" defer></script>
+  <link rel="icon" href="post.svg?v=3" type="image/svg+xml">
+  <link rel="preload" href="fonts/Inter_700Bold.woff" as="font" type="font/woff" crossorigin>
+  <link rel="preload" href="fonts/Inter_400Regular.woff" as="font" type="font/woff" crossorigin>
+  <link rel="stylesheet" href="style.css?v=3">
+  <script src="post.js?v=3" defer></script>
 </head>
 <body>
   <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-    <symbol id="heart" viewBox="0 0 42 38">
-      <path d="M21 36C10 27 1 21 1 11 1 0 15-3 21 7 28-3 41 1 41 11 41 20 33 26 21 36Z"/>
+    <symbol id="flake" viewBox="0 0 50 50">
+      <g stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.1" fill="none">
+        <path id="arm" d="M25 3V47M19 8l6 6 6-6M19 42l6-6 6 6"/>
+        <use href="#arm" transform="rotate(60 25 25)"/>
+        <use href="#arm" transform="rotate(120 25 25)"/>
+      </g>
+    </symbol>
+    <symbol id="mail" viewBox="0 0 48 36">
+      <path d="M2 2H46V34H2Z" fill="none" stroke="currentColor" stroke-width="3"/>
+      <path d="M2 3L24 21 46 3M3 33l15-16m27 16L30 17" stroke="currentColor" stroke-width="3" fill="none"/>
     </symbol>
     <symbol id="i-close" viewBox="0 0 24 24">
-      <path d="m6 6 12 12M6 18 18 6"/>
+      <path d="m5 5 14 14m0-14L5 19"/>
     </symbol>
   </svg>
-
   <main class="postcard" aria-labelledby="headline">
     <div class="scene">
       <div class="artwork">
         <picture>
-          <source media="(max-aspect-ratio: 7/10)" srcset="winter-tall.webp">
-          <img src="winter.webp" alt="Белый кот в красном шарфе протягивает конверт с печатью в виде сердца." fetchpriority="high" draggable="false">
+          <source media="(max-aspect-ratio: 63/100)" srcset="sky-tall.webp">
+          <source media="(max-aspect-ratio: 6/5)" srcset="sky-square.webp">
+          <img src="sky.webp" alt="Белый кот в алом шарфе летит над заснеженным городом и протягивает конверт с печатью в виде снежинки." fetchpriority="high" draggable="false">
         </picture>
-        <button id="envelope" class="spot envelope" type="button" aria-label="Открыть письмо в лапах кота" aria-haspopup="dialog">
-          <span class="seal" aria-hidden="true">
-            <svg viewBox="0 0 42 38"><use href="#heart"/></svg>
-          </span>
+        <button class="spot envelope" id="envelope" aria-label="Открыть письмо в лапах кота" aria-haspopup="dialog">
+          <span class="seal" aria-hidden="true"><i></i><i></i></span>
         </button>
-        <button type="button" class="spot kitten" id="kitten" aria-label="Погладить кота">
+        <button class="spot kitten" id="kitten" aria-label="Погладить кота">
           <span id="purr" aria-hidden="true">Мур-р-р!</span>
         </button>
-        <button id="moon" class="spot moon" type="button" aria-haspopup="dialog" aria-label="Письмо на 7 января">
+        <button id="moon" class="spot moon" aria-label="Письмо на 7 января" aria-haspopup="dialog">
           <span class="moonlight" aria-hidden="true"></span>
           <span class="moon-mail" aria-hidden="true">
-            <svg class="thread" viewBox="0 0 24 32" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round">
-              <path d="M14 1C3 9 18 20 11 31M13 1C6 6 3 2 6 1S11 2 13 3C22 0 23 8 19 7Q15 6 13 2"/>
-            </svg>
-            <img src="post.svg" alt="" width="62" height="62">
-            <span class="moon-date" id="moonDate">7 января</span>
+            <svg viewBox="0 0 48 36"><use href="#mail"/></svg>
+            <span id="moonDate">7 января</span>
           </span>
         </button>
       </div>
       <canvas id="snow" aria-hidden="true"></canvas>
-
       <header class="masthead">
-        <button class="address" id="address" aria-label="Письмо для qwilka" type="button" aria-haspopup="dialog">
-          <svg width="64" height="46" viewBox="0 0 70 48" fill="none" aria-hidden="true">
-            <g stroke="currentColor" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" transform="rotate(-12 36 24)">
-              <path d="M2 14c7 5 10-4 17 0m-15 7c7 5 10-4 15 0M6 28c6 4 9-4 13 0" opacity=".92"/>
-              <rect x="24" y="10" width="42" height="29" rx="3.6"/>
-              <path d="m25 12 20 15 20-15M25 37l14-13m26 13L51 24"/>
-              <path fill="#f35a52" stroke="#f35a52" stroke-width="1.5" d="M45 31C40 27 35.8 23.6 39 20c1.9-2.1 4.9-1 6 1.2 1.6-2.7 4.6-3 6.3-1.1 2.9 3.3-.9 7.1-6.3 10.9Z"/>
-            </g>
-          </svg>
-          <span>Для qwilka</span>
+        <button class="address" id="address" aria-label="Письмо для qwilka" aria-haspopup="dialog">
+          <img width="46" height="42" src="post.svg?v=3" alt="">
+          <span>qwilka</span>
         </button>
       </header>
-
       <div class="greeting">
-        <div class="route" aria-label="Из Оренбурга в Новосибирск">
+        <button id="route" class="route" aria-label="Запустить бумажный самолётик из Оренбурга в Новосибирск">
           <span>Оренбург</span>
-          <svg width="172" height="40" viewBox="0 0 172 40" fill="none" aria-hidden="true">
-            <g fill="currentColor"><circle cx="4.2" cy="24" r="3.1"/><circle cx="167.8" cy="24" r="3.1"/></g>
-            <path d="M4.2 24C31 36 63 36 66 18 69-2 41 13 63 24q9 5 25-2m39-10q23 1 39 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="3 5.4"/>
-            <g transform="translate(93 3) rotate(7 13 15)" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">
-              <path d="M1 15 28 1 20 27l-8-7-5 5 .4-7Z" fill="#192e56"/>
-              <path d="M7.4 18 28 1 12 20"/>
+          <svg class="flight" viewBox="0 0 200 50" fill="none" aria-hidden="true">
+            <path id="course" d="M7 31 Q100 4 193 31" stroke="#99dce5" stroke-width="1.85" stroke-linecap="round" stroke-dasharray="3.4 6"/>
+            <g stroke="#77fcf2" stroke-width="1.7" fill="#0c1a40">
+              <circle cx="7" cy="31" r="4.25"/><circle cx="193" cy="31" r="4.25"/>
+            </g>
+            <circle id="landing" cx="193" cy="31" r="2.1" fill="#8affff"/>
+            <g id="jet" transform="translate(100 17.5)">
+              <g transform="rotate(-19)">
+                <path d="M-18-13 20 0-10-1Z" fill="#f3ffff"/>
+                <path d="M-10-1 20 0-4 4-9 11Z" fill="#1486b2"/>
+                <path d="M-9 11-4 4 0 7Z" fill="#1380a6"/>
+                <path d="M-4 4 20 0-5 16Z" fill="#63ffed"/>
+              </g>
             </g>
           </svg>
           <span>Новосибирск</span>
-        </div>
-
+        </button>
         <h1 id="headline">
           <span class="occasion" id="occasion">С Новым годом,</span>
-          <span class="nickname">Вилка!<svg class="fork" aria-hidden="true" viewBox="0 0 84 118" fill="none">
-            <g transform="rotate(19 41 60)" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round">
-              <path d="M24.8 8C24 19 23.2 29 24.7 37c1.1 6.5 6.8 9.2 11.6 10.1.1 15-3.8 47.1-2.9 55.8.8 8.3 11.7 8.5 12.6.1 1-9.2-3.1-40.9-2.6-56.2 6.8-1 11.9-5.6 12.5-11.9.9-9.2-.3-19.4-1.5-28M34.7 7.1 34 31.7m10.5-25 .6 24.6" stroke-width="4.4"/>
-              <g transform="translate(40 55) rotate(-8)" fill="#f64d48" stroke="#de3c3b" stroke-width="1.2">
-                <path d="M-3-.5q-7 13-21 17l8 1 2 6Q-3 15 0 2M0 2Q5 16 15 21l.4-6 7 .3Q12 11 4 0"/>
-                <path d="M-.2-2.1Q-23-20-20 1t20 2Q20 14 21-1T-.2-2.1Z"/>
-                <path d="M-4.7-4q4-3 9 0L4 4q-5 3-9 0Z" fill="#ff7461"/>
-              </g>
+          <span class="sr-only">Вилка!</span>
+          <svg class="nickname" viewBox="0 0 524 103" aria-hidden="true" fill-rule="evenodd">
+            <defs>
+              <linearGradient id="ice" x1="0" x2="0.03" y1="0" y2="1">
+                <stop offset="0" stop-color="#aefff6"/>
+                <stop offset=".37" stop-color="#5cf9ed"/>
+                <stop offset="1" stop-color="#1fe2ed"/>
+              </linearGradient>
+            </defs>
+            <g transform="translate(17 1) skewX(-9)" fill="url(#ice)">
+              <path d="M0 0H63L78 15V37L66 48 80 61V84L64 100H0ZM24 20V39H51L54 36V23L51 20ZM24 59V80H52L56 76V63L52 59Z"/>
+              <path d="M90 0H114V60L151 0H173V100H149V41L112 100H90Z"/>
+              <path d="M180 100V78H187L194 71 203 0H272V100H247V22H224L216 83 199 100Z"/>
+              <path d="M284 0H309V39H319L344 0H372L337 49 372 100H342L318 60H309V100H284Z"/>
+              <path transform="translate(9)" d="M368 100 398 0H428L458 100H432L427 81H397L392 100ZM402 61H422L412 24Z" />
+              <path d="M474 0H482V29H488V0H496V29H502V0H510V36L502 44V48H499L498 72H485L484 48H481V44L474 36Z"/>
+              <path d="M481 80H502V100H481Z"/>
             </g>
-          </svg></span>
+          </svg>
         </h1>
         <p class="lead" id="lead">
-          <span class="long">Я бы вручил письмо лично, но до тебя 2&#8239;300&nbsp;км.<br>Так что пришлось отправить кота&nbsp;:)</span>
-          <span class="short">Между нами 2&#8239;300&nbsp;км.<br>Пришлось отправить кота&nbsp;:)</span>
+          <span class="long">Я бы вручил письмо лично, но до тебя <strong>2&#8239;300&nbsp;км.</strong><br>Так что пришлось отправить кота&nbsp;:)</span>
+          <span class="short">Между нами <strong>2&#8239;300&nbsp;км.</strong><br>Пришлось отправить кота&nbsp;:)</span>
         </p>
-        <p class="lead" id="bdayLead" hidden>Кот снова прошёл 2&#8239;300&nbsp;км.<br>У него для тебя особое письмо&nbsp;:)</p>
+        <p class="lead" id="bdayLead" hidden>Кот снова прошёл <strong>2&#8239;300&nbsp;км.</strong><br>У него для тебя особое письмо&nbsp;:)</p>
+        <button class="hint" id="hint" aria-label="Коснись конверта" aria-haspopup="dialog">
+          <svg aria-hidden="true" viewBox="0 0 38 38" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 17a9 9 0 1 1 10-1"/>
+            <path d="M15 24V10a2.3 2.3 0 0 1 4.6 0v9m0-3c.4-3 4.6-2.8 4.6.1v3.2m0-1.6c.4-2.9 4.7-2.6 4.7.25v3m0-1c1.7-2.2 4.6-1.2 4.6 1.8v4.3c0 3-1.6 5.5-3 8.2H16.8L7.5 23.8c-2.3-3 1.4-5.3 3.5-3.3L15 24Z"/>
+          </svg>
+          <span>Коснись конверта</span>
+        </button>
       </div>
-      <button type="button" class="hint" id="hint" aria-label="Коснись сердечка на конверте" aria-haspopup="dialog">
-        <span>Коснись сердечка</span>
-      </button>
-      <svg class="trail" aria-hidden="true" fill="none">
-        <path id="loop" stroke="currentColor" stroke-linecap="round" pathLength="100"/>
-        <path id="trailHit" stroke="transparent" stroke-width="32" stroke-linecap="round"/>
-        <use id="tip" href="#heart" fill="currentColor" width="12" height="11"/>
-      </svg>
-      <div id="petals" aria-hidden="true"></div>
+      <div id="dust" aria-hidden="true"></div>
       <span class="sr-only" id="reaction" role="status"></span>
     </div>
   </main>
@@ -115,9 +123,8 @@
   <dialog id="letter" aria-labelledby="letterHeading">
     <div class="mail-flight" aria-hidden="true">
       <div class="mail-back"></div><div class="mail-lid"></div>
-      <div class="mail-insert"></div>
-      <div class="mail-front"></div>
-      <svg viewBox="0 0 42 38"><use href="#heart"/></svg>
+      <div class="mail-insert"></div><div class="mail-front"></div>
+      <div class="wax"><svg viewBox="0 0 50 50"><use href="#flake"/></svg></div>
     </div>
     <div class="paper">
       <button type="button" aria-label="Закрыть" class="close" id="close" autofocus>
@@ -125,12 +132,7 @@
       </button>
       <section id="message">
         <div class="mail-top">
-          <div class="stamp" aria-hidden="true">
-            <div class="stamp-print"></div>
-            <svg viewBox="0 0 104 48" fill="none" stroke="currentColor" stroke-width="1.5">
-              <path d="M2 15c18 10 31-10 48 0s29-8 51 0M2 23c18 10 31-10 48 0s29-8 51 0M2 31c18 10 31-10 48 0s29-8 51 0"/>
-            </svg>
-          </div>
+          <svg aria-hidden="true" viewBox="0 0 48 36"><use href="#mail"/></svg>
           <div class="postmark">
             <span id="from">Оренбург</span>
             <time id="postdate" datetime="2027-01-01">1 января 2027</time>
@@ -151,8 +153,8 @@
         <div id="signature" class="signature">Влад</div>
         <button type="button" class="postscript" id="ps">
           <svg width="37" height="37" viewBox="0 0 40 40" fill="none" aria-hidden="true">
-            <path d="M20 3C36 7 33 27 21 32C15 35 8 32 5 27C15 31 25 24 25 15C25 10 23 6 20 3Z" fill="#ffdb83" stroke="#b87732" stroke-linejoin="round" stroke-width="1.6"/>
-            <g fill="#b87732"><circle cx="11" cy="12" r="1.5"/><circle cx="16" cy="20" r="1"/><circle cx="34" cy="8" r="1.3"/></g>
+            <path d="M20 3C36 7 33 27 21 32C15 35 8 32 5 27C15 31 25 24 25 15C25 10 23 6 20 3Z" fill="#aafffa" stroke="#23d8ea" stroke-linejoin="round" stroke-width="1.6"/>
+            <g fill="#23d8ea"><circle cx="11" cy="12" r="1.5"/><circle cx="16" cy="20" r="1"/><circle cx="34" cy="8" r="1.3"/></g>
           </svg>
           <span>P. S. Под луной тебя ждёт ещё одно письмо.</span>
         </button>
@@ -173,7 +175,7 @@
         </div>
       </section>
       <section class="waiting" id="waiting" hidden>
-        <img src="post.svg" class="waiting-icon" width="80" height="80" alt="">
+        <svg aria-hidden="true" class="waiting-icon" viewBox="0 0 48 36"><use href="#mail"/></svg>
         <h2 id="waitingHeading">Ещё одно письмо</h2>
         <p>Вилка, коту велено отдать тебе этот конверт <strong>7&nbsp;января в&nbsp;полночь</strong> по&nbsp;Новосибирску.</p>
         <div class="countdown" role="timer" aria-label="До открытия письма">
