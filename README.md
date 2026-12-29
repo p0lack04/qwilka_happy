@@ -8,4 +8,4 @@
 
 Тексты писем находятся в `index.html`. Время открытия второго письма задаёт `release` в `post.js`. Дата проверяется на устройстве посетителя. Исходный код обоих писем доступен в репозитории.
 
-Шрифт Inter распространяется по SIL Open Font License. Текст лицензии находится в файле `fonts/inter-OFL.txt`.
+Шрифты Inter и Cormorant Garamond распространяются по SIL Open Font License. Тексты лицензий находятся в файлах `fonts/inter-OFL.txt` и `fonts/cormorant-OFL.txt`.

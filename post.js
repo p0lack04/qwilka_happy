@@ -132,7 +132,7 @@ $('candle').addEventListener('click', () => {
   $('wishText').textContent = 'Пусть сбудется, Вика!';
   $('wishText').setAttribute('role','status');
   if (reduced()) return;
-  const colors = ['#51f5ee', '#ffc854', '#a597ff', '#fc697c'];
+  const colors = ['#4d87cc', '#f7be59', '#8ca4ed', '#ed5463'];
   for (let i=0; i<35; i++) {
     const bit = document.createElement('i');
     bit.style.cssText = '--x:'+(Math.random()-.5)*Math.min(modal.clientWidth,420)+'px;--y:-'+(50+Math.random()*180)+'px;--angle:'+Math.random()*600+'deg;animation-delay:'+Math.random()*.23+'s;background:'+colors[i%4];
@@ -280,14 +280,14 @@ function setSky() {
   sky.width=Math.round(width*scale);
   sky.height=Math.round(height*scale);
   ctx.setTransform(scale,0,0,scale,0,0);
-  const number=Math.min(190,Math.round(width*height/12400+23));
+  const number=Math.min(190,Math.round(width*height/16500+17));
   flakes=Array.from({length:number},() => {
     const depth=Math.random()**2;
     return {
       x:Math.random()*width, y:Math.random()*height,
       dx:0,dy:0,phase:Math.random()*6.28,
-      speed:13+depth*41, size:.52+depth*1.45,
-      alpha:.24+Math.random()*.48
+      speed:14+depth*42, size:.65+depth*1.82,
+      alpha:.25+Math.random()*.5
     };
   });
 }
@@ -299,7 +299,7 @@ function snowfall(now) {
   const force=Math.max(0,1-(now-breeze.at)/430);
   const radius=Math.min(125,width*.24);
   ctx.clearRect(0,0,width,height);
-  ctx.fillStyle='#ddfdff';
+  ctx.fillStyle='#f3f6ff';
   const friction=Math.exp(-step*3.1);
   for (const f of flakes) {
     if (force>0 && radius>0) {
@@ -313,13 +313,24 @@ function snowfall(now) {
     }
     f.dx*=friction;
     f.dy*=friction;
-    f.x+=(Math.cos(now*.00077+f.phase)*7-12+f.dx)*step;
+    f.x+=(Math.cos(now*.00077+f.phase)*11-f.speed*.82+f.dx)*step;
     f.y+=(f.speed+f.dy)*step;
     if (f.y>height+5) {f.y=-4;f.x=width*Math.random()}
     if (f.x< -5) f.x=width+3;
     if (f.x>width+5) f.x=-3;
     ctx.globalAlpha=f.alpha*(.81+.19*Math.sin(now*.0014+f.phase));
-    ctx.beginPath();ctx.arc(f.x,f.y,f.size,0,Math.PI*2);ctx.fill();
+    // Tapered, windblown flecks in the foreground and fine snow further away.
+    ctx.beginPath();
+    if (f.size > 1.58) {
+      const w=f.size*1.6;
+      const drift=Math.sin(f.phase+now*.0016);
+      ctx.moveTo(f.x-w,f.y+w*.69);
+      ctx.quadraticCurveTo(f.x-w*.24,f.y-w*(.82+.46*drift),f.x+w,f.y-w*.69);
+      ctx.quadraticCurveTo(f.x+w*.38,f.y+w*(.57+.32*drift),f.x-w,f.y+w*.69);
+    } else {
+      ctx.arc(f.x,f.y,f.size,0,Math.PI*2);
+    }
+    ctx.fill();
   }
 }
 function syncSky() {
